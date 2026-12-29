@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "SavedAnalysis": {
+      "title": "SavedAnalysis",
+      "description": "Persisted institutional chart analysis generated from live market OHLCV data or uploaded chart screenshot via Gemini.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "sourceType": { "type": "string", "enum": ["IMAGE", "LIVE"], "description": "Whether analysis originated from screenshot upload or live exchange OHLCV data." },
+        "exchange": { "type": "string", "description": "BINANCE, BYBIT, MEXC, or SCREENSHOT." },
+        "symbol": { "type": "string", "description": "Trading pair symbol e.g. BTCUSDT." },
+        "timeframe": { "type": "string", "description": "Primary analyzed timeframe." },
+        "signal": { "type": "string", "enum": ["STRONG_BUY", "BUY", "STRONG_SELL", "SELL", "WAIT"] },
+        "confidence": { "type": "integer", "description": "Confluence-based confidence score 0-100." },
+        "currentPrice": { "type": "number", "description": "Optional latest market price." },
+        "entryLow": { "type": "number", "description": "Optional lower bound of entry zone." },
+        "entryHigh": { "type": "number", "description": "Optional upper bound of entry zone." },
+        "stopLoss": { "type": "number", "description": "Optional stop loss price." },
+        "tp1": { "type": "number", "description": "Optional take profit 1 price." },
+        "tp2": { "type": "number", "description": "Optional take profit 2 price." },
+        "tp3": { "type": "number", "description": "Optional take profit 3 price." },
+        "riskReward": { "type": "string", "description": "Risk-to-reward ratio summary." },
+        "htfBias": { "type": "string", "description": "Higher timeframe directional bias." },
+        "summary": { "type": "string", "description": "Concise thesis summary." },
+        "reasons": { "type": "array", "description": "Exact supporting confluence reasons." },
+        "tradePlan": { "type": "string", "description": "Full 13-point structured trade plan text." },
+        "invalidation": { "type": "string", "description": "Trade invalidation level and condition." },
+        "alternativeScenario": { "type": "string", "description": "Alternative market scenario." },
+        "strategyTags": { "type": "array", "description": "Detected ICT/SMC/PA/Indicator tags." },
+        "uncertaintyNote": { "type": "string", "description": "Data caveats or missing visual context." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "sourceType", "exchange", "symbol", "timeframe", "signal", "confidence", "riskReward", "htfBias", "summary", "reasons", "tradePlan", "invalidation", "alternativeScenario", "strategyTags", "uncertaintyNote", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "User-authored trading journal entry tracking executed or planned setups.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "symbol": { "type": "string" },
+        "exchange": { "type": "string" },
+        "timeframe": { "type": "string" },
+        "direction": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "status": { "type": "string", "enum": ["PLANNED", "OPEN", "WIN", "LOSS", "BREAKEVEN", "CANCELLED"] },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "positionSizeUsd": { "type": "number" },
+        "pnlUsd": { "type": "number" },
+        "rMultiple": { "type": "number" },
+        "setupTags": { "type": "array" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "symbol", "exchange", "timeframe", "direction", "status", "entryPrice", "stopLoss", "takeProfit", "positionSizeUsd", "setupTags", "notes", "createdAt", "updatedAt"]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "User-pinned scanner or price alert setup.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "exchange": { "type": "string" },
+        "timeframe": { "type": "string" },
+        "conditionType": { "type": "string" },
+        "targetPrice": { "type": "number" },
+        "note": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "symbol", "exchange", "timeframe", "conditionType", "note", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/SavedAnalysis" },
+      "description": "Per-user AI and live chart analysis history."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Per-user trading journal entries."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "Per-user watchlist and scanner alerts."
+    }
+  }
+}

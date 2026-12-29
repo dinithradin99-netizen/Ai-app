@@ -1,0 +1,6 @@
+{
+  "name": "CART3R AI",
+  "description": "CART3R AI CHART ANALYZER — Institutional ICT, SMC, Price Action, live market data & AI multimodal chart analysis by CART3R.JAILBREAK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

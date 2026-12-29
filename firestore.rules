@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalNonNegativeNumber(data, field) {
+      return !(field in data) || (data[field] is number && data[field] >= 0);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    function isBoundedStringList(data, field, maxLen) {
+      return data[field] is list &&
+             data[field].size() <= maxLen &&
+             (data[field].size() == 0 || data[field][0] is string);
+    }
+
+    function isValidAnalysis(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sourceType in ['IMAGE', 'LIVE'] &&
+             data.exchange is string && data.exchange.size() >= 1 && data.exchange.size() <= 32 &&
+             data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+             data.timeframe is string && data.timeframe.size() >= 1 && data.timeframe.size() <= 12 &&
+             data.signal in ['STRONG_BUY', 'BUY', 'STRONG_SELL', 'SELL', 'WAIT'] &&
+             data.confidence is int && data.confidence >= 0 && data.confidence <= 100 &&
+             isOptionalNonNegativeNumber(data, 'currentPrice') &&
+             isOptionalNonNegativeNumber(data, 'entryLow') &&
+             isOptionalNonNegativeNumber(data, 'entryHigh') &&
+             isOptionalNonNegativeNumber(data, 'stopLoss') &&
+             isOptionalNonNegativeNumber(data, 'tp1') &&
+             isOptionalNonNegativeNumber(data, 'tp2') &&
+             isOptionalNonNegativeNumber(data, 'tp3') &&
+             data.riskReward is string && data.riskReward.size() <= 24 &&
+             data.htfBias is string && data.htfBias.size() <= 32 &&
+             data.summary is string && data.summary.size() <= 1000 &&
+             isBoundedStringList(data, 'reasons', 15) &&
+             data.tradePlan is string && data.tradePlan.size() <= 4000 &&
+             data.invalidation is string && data.invalidation.size() <= 500 &&
+             data.alternativeScenario is string && data.alternativeScenario.size() <= 1000 &&
+             isBoundedStringList(data, 'strategyTags', 16) &&
+             data.uncertaintyNote is string && data.uncertaintyNote.size() <= 500 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+             data.exchange is string && data.exchange.size() >= 1 && data.exchange.size() <= 32 &&
+             data.timeframe is string && data.timeframe.size() >= 1 && data.timeframe.size() <= 12 &&
+             data.direction in ['LONG', 'SHORT'] &&
+             data.status in ['PLANNED', 'OPEN', 'WIN', 'LOSS', 'BREAKEVEN', 'CANCELLED'] &&
+             data.entryPrice is number && data.entryPrice >= 0 &&
+             data.stopLoss is number && data.stopLoss >= 0 &&
+             data.takeProfit is number && data.takeProfit >= 0 &&
+             isOptionalNonNegativeNumber(data, 'exitPrice') &&
+             data.positionSizeUsd is number && data.positionSizeUsd >= 0 &&
+             isOptionalNumber(data, 'pnlUsd') &&
+             isOptionalNumber(data, 'rMultiple') &&
+             isBoundedStringList(data, 'setupTags', 12) &&
+             data.notes is string && data.notes.size() <= 2000 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlert(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+             data.exchange is string && data.exchange.size() >= 1 && data.exchange.size() <= 32 &&
+             data.timeframe is string && data.timeframe.size() >= 1 && data.timeframe.size() <= 12 &&
+             data.conditionType is string && data.conditionType.size() >= 1 && data.conditionType.size() <= 40 &&
+             isOptionalNonNegativeNumber(data, 'targetPrice') &&
+             data.note is string && data.note.size() <= 300 &&
+             data.active is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/analyses/{analysisId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(analysisId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(analysisId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'sourceType', 'exchange', 'symbol', 'timeframe',
+                         'signal', 'confidence', 'riskReward', 'htfBias', 'summary',
+                         'reasons', 'tradePlan', 'invalidation', 'alternativeScenario',
+                         'strategyTags', 'uncertaintyNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'sourceType', 'exchange', 'symbol', 'timeframe',
+                         'signal', 'confidence', 'currentPrice', 'entryLow', 'entryHigh',
+                         'stopLoss', 'tp1', 'tp2', 'tp3', 'riskReward', 'htfBias',
+                         'summary', 'reasons', 'tradePlan', 'invalidation',
+                         'alternativeScenario', 'strategyTags', 'uncertaintyNote',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidAnalysis(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(analysisId) &&
+                       isValidAnalysis(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'signal', 'confidence', 'currentPrice', 'entryLow', 'entryHigh',
+                         'stopLoss', 'tp1', 'tp2', 'tp3', 'riskReward', 'htfBias',
+                         'summary', 'reasons', 'tradePlan', 'invalidation',
+                         'alternativeScenario', 'strategyTags', 'uncertaintyNote',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(analysisId);
+    }
+
+    match /users/{userId}/journal/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'symbol', 'exchange', 'timeframe', 'direction',
+                         'status', 'entryPrice', 'stopLoss', 'takeProfit',
+                         'positionSizeUsd', 'setupTags', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'symbol', 'exchange', 'timeframe', 'direction',
+                         'status', 'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice',
+                         'positionSizeUsd', 'pnlUsd', 'rMultiple', 'setupTags',
+                         'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidJournalEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidJournalEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'symbol', 'exchange', 'timeframe', 'direction', 'status',
+                         'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice',
+                         'positionSizeUsd', 'pnlUsd', 'rMultiple', 'setupTags',
+                         'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/alerts/{alertId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(alertId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(alertId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'symbol', 'exchange', 'timeframe',
+                         'conditionType', 'note', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'symbol', 'exchange', 'timeframe',
+                         'conditionType', 'targetPrice', 'note', 'active',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidAlert(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(alertId) &&
+                       isValidAlert(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'symbol', 'exchange', 'timeframe', 'conditionType',
+                         'targetPrice', 'note', 'active', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(alertId);
+    }
+  }
+}
