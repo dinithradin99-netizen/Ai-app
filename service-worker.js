@@ -1,15 +1,15 @@
 // CART3R AI — Progressive Web App Service Worker
-// Version: 1.0.0
-const CACHE_NAME = 'cart3r-ai-v1';
+// Version: 2.0.0 for GitHub Pages (/Ai-app/)
+const CACHE_NAME = 'cart3r-ai-ghpages-v2';
 
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/screenshot-mobile.png'
+  '/Ai-app/',
+  '/Ai-app/index.html',
+  '/Ai-app/manifest.json',
+  '/Ai-app/icons/icon-192.png',
+  '/Ai-app/icons/icon-512.png',
+  '/Ai-app/icons/icon-maskable-512.png',
+  '/Ai-app/icons/screenshot-mobile.png'
 ];
 
 // Install: pre-cache static application shell
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
   // Static assets (images, icons): Cache-first
   if (
     request.destination === 'image' ||
-    url.pathname.startsWith('/icons/') ||
+    url.pathname.includes('/icons/') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.jpg') ||
     url.pathname.endsWith('.svg')
@@ -96,7 +96,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => {
-        return caches.match('/') || caches.match('/index.html');
+        return caches.match('/Ai-app/') || caches.match('/Ai-app/index.html') || caches.match('/index.html');
       })
     );
     return;

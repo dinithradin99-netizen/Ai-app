@@ -1,10 +1,10 @@
 {
-  "id": "/?source=pwa",
+  "id": "/Ai-app/?source=pwa",
   "name": "CART3R AI",
   "short_name": "CART3R",
   "description": "CART3R AI CHART ANALYZER — Institutional ICT, SMC, Price Action, live market data & AI multimodal chart analysis by CART3R.JAILBREAK.",
-  "start_url": "/?source=pwa",
-  "scope": "/",
+  "start_url": "/Ai-app/",
+  "scope": "/Ai-app/",
   "display": "standalone",
   "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
   "orientation": "portrait-primary",
@@ -13,19 +13,19 @@
   "categories": ["finance", "productivity", "utilities"],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "/Ai-app/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "/Ai-app/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "/Ai-app/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -33,7 +33,7 @@
   ],
   "screenshots": [
     {
-      "src": "icons/screenshot-mobile.png",
+      "src": "/Ai-app/icons/screenshot-mobile.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",

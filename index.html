@@ -10,17 +10,17 @@
   <meta name="theme-color" content="#00E5FF">
   <meta name="background-color" content="#060B14">
   <meta name="color-scheme" content="dark">
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="/Ai-app/manifest.json">
 
   <!-- Apple iOS PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CART3R">
-  <link rel="apple-touch-icon" href="/icons/icon-512.png">
+  <link rel="apple-touch-icon" href="/Ai-app/icons/icon-512.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/Ai-app/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/Ai-app/icons/icon-512.png">
 
   <style>
     :root {
@@ -235,7 +235,7 @@
 <body>
   <header>
     <div class="brand">
-      <img src="/icons/icon-192.png" alt="CART3R AI Logo">
+      <img src="/Ai-app/icons/icon-192.png" alt="CART3R AI Logo">
       <div>
         <div class="brand-tag">CART3R.JAILBREAK</div>
         <div class="brand-title">CART3R AI</div>
@@ -320,10 +320,10 @@
   </footer>
 
   <script>
-    // Register Service Worker
+    // Register Service Worker with /Ai-app/ scope for GitHub Pages
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js')
+        navigator.serviceWorker.register('/Ai-app/service-worker.js', { scope: '/Ai-app/' })
           .then((registration) => {
             console.log('[CART3R PWA] ServiceWorker registered successfully:', registration.scope);
             document.getElementById('pwa-status').textContent = 'PWA Active';
